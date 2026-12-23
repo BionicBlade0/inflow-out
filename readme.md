@@ -2,7 +2,7 @@
 
 <img src="./logo.svg" width="750" alt="banner">
 
-*Inflow-Out* is a simple Transportation Network Traffic Volume Balancing tool for traffic operations engineers.
+A simple Transportation Network Traffic Volume Balancing tool for traffic operations engineers.
 
 </div>
 
