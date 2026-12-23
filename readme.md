@@ -6,8 +6,6 @@
 
 </div>
 
-<div align = justify>
-
 # Introduction
 
 Oftentimes transportation network simulation tasks require data (traffic volume counts) to be collected from intersections, freeway diverges, and freeway merges within the network. These groups of data generally have disconnects between them as _inflow_ may always not be equal to _outflow_. As a result, traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal number of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through softwares such as, Synchro and Vistro. _Inflow-Out_ streamlines this balancing process.
@@ -31,6 +29,4 @@ UTDF (Universal Traffic Data Format) is a data format used by Synchro and other 
 # Caution!!!
 
 - This tool is in alpha. Therefore, breaking changes may occur.
-- If your network is not working as intended, first, try to understand the errors and fix the network as necessary. Furthermore, open a github issue, explain the issue, and share the network (if possible).
-
-</div>
+- If your network is not working as intended, first, try to understand the displayed errors and fix the network as necessary. Furthermore, open a github issue, explain the issue, and share the network (if possible).
