@@ -17,10 +17,13 @@ Usually, for a traffic simulation task, data (traffic volume counts) is collecte
 - Click `File > Save As > Save as type: Comma Delimited (*.csv) > Set File name > Save`.
 
 # How to Use Inflow-Out
+- Open *Command Prompt* in the executable directory.
 - Execute by `./inflow-out.exe /path/to/your/utdf-network`.
 - The output file with balanced volumes will be generated at the same location as the input file.
 - This file can directly be read into the Synchro network through `Transfer > Read/Write > UTDF Read Volumes`.
 
+# Caution!!!
+- This tool is in alpha. Therefore, breaking changes may occur.
+- If your network is not working as intended, first, try to understand the errors and fix the network as necessary. Furthermore, open a github issue, explain the issue, and share the network (if possible). 
 
 </div>
-
