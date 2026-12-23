@@ -2,7 +2,7 @@
 
 <img src="./logo.svg" width="750" alt="banner">
 
-A simple Transportation Network Traffic Volume Balancing tool for traffic operations engineers.
+***A simple Transportation Network Traffic Volume Balancing Tool for traffic operations engineers***
 
 </div>
 
@@ -19,7 +19,8 @@ UTDF (Universal Traffic Data Format) is a data format used by Synchro and other 
 - Click `File > Save As > Save as type: Comma Delimited (*.csv) > Set File name > Save`.
 
 # How to Use Inflow-Out
-- Open *Command Prompt* in the executable directory.
+- Download the executable from the release.
+- Open *Command Prompt* in the download directory.
 - Execute by `./inflow-out.exe /path/to/your/utdf-network`.
 - The output file with balanced volumes will be generated at the same location as the input file.
 - This file can directly be read into the Synchro network through `Transfer > Read/Write > UTDF Read Volumes`.
