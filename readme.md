@@ -1,8 +1,8 @@
 <div align = center>
 <img src="./logo.svg" width="750" alt="banner">
 
-<span style="font-size: 18px;">*Inflow-Out* is a simple Transportation Network Traffic Volume Balancing tool
-for traffic operations engineers.</span>
+*Inflow-Out* is a simple Transportation Network Traffic Volume Balancing tool for traffic operations engineers.
+
 </div>
 
 <div align = justify>
