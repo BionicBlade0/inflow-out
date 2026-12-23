@@ -2,13 +2,13 @@
 
 <img src="./inflow-out-logo.svg" width="750" alt="banner">
 
-**_A simple Transportation Network Traffic Volume Balancing Tool for traffic operations engineers_**
+**_A simple Transportation Network Traffic Volume Balancing Tool for transportation planners_**
 
 </div>
 
 # Introduction
 
-Oftentimes transportation network simulation tasks require data (traffic volume counts) to be collected from intersections, freeway diverges, and freeway merges within the network. These groups of data generally have disconnects between them as _inflow_ may always not be equal to _outflow_. As a result, traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal number of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through softwares such as, Synchro and Vistro. _Inflow-Out_ streamlines this balancing process.
+Oftentimes transportation network simulation tasks require data (traffic volume counts) to be collected from intersections, freeway diverges, and freeway merges within the network. These groups of data generally have disconnects between them as _inflow_ may always not be equal to _outflow_. As a result, transportation planners/traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal number of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through softwares such as, Synchro and Vistro. _Inflow-Out_ streamlines this balancing process.
 
 # UTDF Network and How to Generate it
 
