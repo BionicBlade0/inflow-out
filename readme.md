@@ -9,7 +9,7 @@
 <div align = justify>
 
 # Introduction
-Oftentimes transportation network simulation tasks require data (traffic volume counts) to be collected from intersections, freeway diverges, and freeway merges within the network. These groups of data often have disconnects between them as *inflow* may always not be equal to *outflow*. As a result, traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal number of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through softwares such as, Synchro and Vistro. *Inflow Out* streamlines this balancing process.
+Oftentimes transportation network simulation tasks require data (traffic volume counts) to be collected from intersections, freeway diverges, and freeway merges within the network. These groups of data generally have disconnects between them as *inflow* may always not be equal to *outflow*. As a result, traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal number of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through softwares such as, Synchro and Vistro. *Inflow Out* streamlines this balancing process.
 
 # UTDF Network and How to Generate it
 UTDF (Universal Traffic Data Format) is a data format used by Synchro and other traffic engineering tools to represent intersection traffic volumes, lane geometry, and signal timing plans. To generate a UTDF network, see the following steps-
