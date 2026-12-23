@@ -11,14 +11,15 @@
 # Introduction
 Usually, for a traffic simulation task, data (traffic volume counts) is collected from intersections, freeway diverges, and freeway merges. These groups of data often have disconnects between them as *inflow* may always not be equal to *outflow*. As a result, traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal amounts of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through softwares such as, Synchro and Vistro. *Inflow Out* streamlines this balancing process by analyzing the  UTDF (Universal Traffic Data Format) network.
 
-# Usage
-- Execute by `./inflow-out_v0.1.0.exe /path/to/your/utdf-network`.
-- The output file will be generated at the same location as the input file.
-
 # How to Generate UTDF Network
 - Create a well connected network in Synchro.
 - Assign intersection movements with unbalanced volumes.
 - Click `File > Save As > Save as type: Comma Delimited (*.csv) > Set File name > Save`.
+
+# How to Use Inflow-Out
+- Execute by `./inflow-out.exe /path/to/your/utdf-network`.
+- The output file with balanced volumes will be generated at the same location as the input file.
+- This file can directly be read into the Synchro network through `Transfer > Read/Write > UTDF Read Volumes`.
 
 
 </div>
