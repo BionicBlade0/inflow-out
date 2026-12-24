@@ -8,7 +8,7 @@
 
 # Introduction
 
-Oftentimes transportation network simulation tasks require data (traffic volume counts) to be collected from intersections, freeway diverges, and freeway merges within the network. These groups of data generally have disconnects between them as _inflow_ may always not be equal to _outflow_. As a result, transportation planners/traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal number of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through softwares such as, Synchro and Vistro. _Inflow-Out_ streamlines this balancing process.
+Oftentimes transportation network simulation tasks require data (traffic volume counts) to be collected from intersections, freeway diverges, and freeway merges within the network. These groups of data generally have disconnects between them as _inflow_ may always not be equal to _outflow_. As a result, transportation planners/traffic operations engineers have to painstakingly add or subtract volumes from upstream and downstream areas (called volume balancing) so that equal number of vehicles entering from upstream exits downstream. This process is generally required before simulating a transportation network through deterministic softwares such as, Synchro and Vistro. _Inflow-Out_ streamlines this balancing process.
 
 # UTDF Network and How to Generate it
 
@@ -21,7 +21,7 @@ UTDF (Universal Traffic Data Format) is a data format used by Synchro and other 
 # How to Use Inflow-Out
 
 - Download the executable from the release.
-- Open _Terminal/Command Prompt/Powershell_ in the download directory.
+- Open _Terminal/Command Prompt/Powershell_ in the download directory (e.g., `Right click > Open in Terminal`).
 - Execute by `./inflow-out.exe /path/to/utdf-network`.
 - The output file with balanced volumes will be generated at the same location as the input file.
 - This file can directly be read into the Synchro network through `Transfer > Read/Write > UTDF Read Volumes`.
