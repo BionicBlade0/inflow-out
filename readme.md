@@ -21,8 +21,8 @@ UTDF (Universal Traffic Data Format) is a data format used by Synchro and other 
 # How to Use Inflow-Out
 
 - Download the executable from the release.
-- Open _Command Prompt_ in the download directory.
-- Execute by `./inflow-out.exe /path/to/your/utdf-network`.
+- Open _Terminal/Command Prompt/Powershell_ in the download directory.
+- Execute by `./inflow-out.exe /path/to/utdf-network`.
 - The output file with balanced volumes will be generated at the same location as the input file.
 - This file can directly be read into the Synchro network through `Transfer > Read/Write > UTDF Read Volumes`.
 
