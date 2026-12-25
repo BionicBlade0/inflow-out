@@ -28,5 +28,5 @@ UTDF (Universal Traffic Data Format) is a data format used by Synchro and other 
 
 # Caution!!!
 
-- This tool is in alpha. Therefore, breaking changes may occur.
+- This program is in alpha. Therefore, breaking changes may occur.
 - If your network is not working as intended, first, try to understand the displayed errors and fix the network as necessary. Furthermore, open a github issue, explain the issue, and share the network (if possible).
