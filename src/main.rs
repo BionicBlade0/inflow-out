@@ -8,14 +8,6 @@ use crate::utdf::{AsLowercase, Utdf};
 use clap::Parser;
 use std::{fs, path, time};
 
-// const NETWORK_CSV_READ_PATH: &str = "C:/synchro_balancer/resource/testcase/synchro_layout.csv";
-// const BALANCED_NETWORK_CSV_WRITE_PATH: &str =
-//     "C:/synchro_balancer/resource/testcase/balanced_vol.csv";
-
-// const NETWORK_CSV_READ_PATH: &str = "C:/synchro_balancer/resource/testcase3/synchro_layout.csv";
-// const BALANCED_NETWORK_CSV_WRITE_PATH: &str =
-//     "C:/synchro_balancer/resource/testcase3/balanced_vol.csv";
-
 #[derive(Parser)]
 struct Cli {
     /// Path to the utdf network file
@@ -69,7 +61,7 @@ fn main() {
     /////////////
 
     let duration = start.elapsed();
-    println!("duration = {:?}", duration);
+    println!("\x1b[0;32mCompleted!!!\x1b[0m Duration = {:?}", duration);
 
     // serde_json::to_writer_pretty(
     //     std::fs::File::create("to_json.json").unwrap(),

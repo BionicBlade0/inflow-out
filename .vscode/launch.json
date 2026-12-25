@@ -12,7 +12,7 @@
                 "args": [
                     "run",
                     "--",
-                    "C:\\inflow-out-full\\resource\\testcase\\synchro_layout.csv"
+                    "C:\\inflow-out\\resource\\testcase2\\Jefferson Split Conceptual Roadway Plan._Memorial._Option 1.csv"
                 ]
             },
             "args": [],

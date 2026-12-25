@@ -199,75 +199,86 @@ impl<'a> Network<'a> {
     pub fn get_balanced_network(&self) -> Self {
         let mut network_balanced = self.clone();
 
-        loop {
-            let imb_node = Self::get_smallest_imbalance(&network_balanced);
+        '_loop: {
+            // Imitating python for..else syntax with this labeled loop.
+            for _ in 1..10_000 {
+                let imb_node = Self::get_smallest_imbalance(&network_balanced);
 
-            if imb_node.imbalance == Volume(0.0) {
-                break;
-            }
+                if imb_node.imbalance == Volume(0.0) {
+                    break '_loop;
+                }
 
-            let (movements_mut, movements_initial) = if imb_node.imbalance > Volume(0.0) {
-                (
-                    Self::get_inflow_movements_mut(&mut network_balanced, &imb_node),
-                    Self::get_inflow_movements(self, &imb_node),
-                )
-            } else {
-                (
-                    Self::get_outflow_movements_mut(&mut network_balanced, &imb_node),
-                    Self::get_outflow_movements(self, &imb_node),
-                )
-            };
-
-            let mut volume_to_sum;
-            let mut summed_volume = Volume(0.0);
-
-            let volume_total_initial: Volume = movements_initial.values().sum();
-
-            if volume_total_initial == Volume(0.0) {
-                if imb_node.imbalance > Volume(0.0) {
-                    let (inflow_n, inflow_m) = self
-                        .find_node(imb_node.id)
-                        .inflow_schema
-                        .get(&imb_node.approach)
-                        .unwrap();
-
-                    let inflow_m: Vec<_> = inflow_m.iter().map(|x| x.0).collect();
-
-                    panic!(
-                        "\nThe program works by scaling up already placed volumes. If all movements of inflow or outflow have \x1b[1;31mZero\x1b[0m volumes, the program would fail. Approach \x1b[1;36m{}\x1b[0m of \x1b[1;36mNode {}\x1b[0m cannot be balanced because all incoming volumes from Movements \x1b[1;31m{:?}\x1b[0m of \x1b[1;31mNode {}\x1b[0m are \x1b[1;31mZero\x1b[0m. Provide initial volumes from the field or by engineering judgement.\n",
-                        imb_node.approach,
-                        i64::from(imb_node.id),
-                        inflow_m,
-                        inflow_n.0
-                    );
+                let (movements_mut, movements_initial) = if imb_node.imbalance > Volume(0.0) {
+                    (
+                        Self::get_inflow_movements_mut(&mut network_balanced, &imb_node),
+                        Self::get_inflow_movements(self, &imb_node),
+                    )
                 } else {
-                    panic!(
-                        "\nThe program works by scaling up already placed volumes. If all movements of inflow or outflow have \x1b[1;31mZero\x1b[0m volumes, the program would fail. Approach \x1b[1;36m{}\x1b[0m of \x1b[1;36mNode {}\x1b[0m cannot be balanced because all outgoing volumes are \x1b[1;31mZero\x1b[0m. Provide initial volumes from the field or by engineering judgement.\n",
-                        imb_node.approach,
-                        i64::from(imb_node.id),
-                    );
+                    (
+                        Self::get_outflow_movements_mut(&mut network_balanced, &imb_node),
+                        Self::get_outflow_movements(self, &imb_node),
+                    )
+                };
+
+                let mut volume_to_sum;
+                let mut summed_volume = Volume(0.0);
+
+                let volume_total_initial: Volume = movements_initial.values().sum();
+
+                if volume_total_initial == Volume(0.0) {
+                    if imb_node.imbalance > Volume(0.0) {
+                        let (inflow_n, inflow_m) = self
+                            .find_node(imb_node.id)
+                            .inflow_schema
+                            .get(&imb_node.approach)
+                            .unwrap();
+
+                        let inflow_m: Vec<_> = inflow_m.iter().map(|x| x.0).collect();
+
+                        panic!(
+                            "\nThe program works by scaling up already placed volumes. If all movements of \x1b[1;36minflow\x1b[0m have \x1b[1;31mZero\x1b[0m volumes, the program would fail. Approach \x1b[1;36m{}\x1b[0m of \x1b[1;36mNode {}\x1b[0m cannot be balanced because all incoming volumes from Movements \x1b[1;31m{:?}\x1b[0m of \x1b[1;31mNode {}\x1b[0m are \x1b[1;31mZero\x1b[0m. Provide initial volumes from the field or by engineering judgement.\n",
+                            imb_node.approach,
+                            i64::from(imb_node.id),
+                            inflow_m,
+                            inflow_n.0
+                        );
+                    } else {
+                        panic!(
+                            "\nThe program works by scaling up already placed volumes. If all movements of \x1b[1;36moutflow\x1b[0m have \x1b[1;31mZero\x1b[0m volumes, the program would fail. Approach \x1b[1;36m{}\x1b[0m of \x1b[1;36mNode {}\x1b[0m cannot be balanced because all outgoing volumes are \x1b[1;31mZero\x1b[0m. Provide initial volumes from the field or by engineering judgement.\n",
+                            imb_node.approach,
+                            i64::from(imb_node.id),
+                        );
+                    }
+                }
+
+                let move_count = movements_initial.len();
+
+                let mut movements_mut_sorted: Vec<_> = movements_mut.into_iter().collect();
+                movements_mut_sorted.sort_by(|x, y| x.1.partial_cmp(&y.1).unwrap());
+
+                for (idx, (m_mut, v_mut)) in movements_mut_sorted.into_iter().enumerate() {
+                    let v = movements_initial.get(m_mut).unwrap();
+
+                    let imbalance = imb_node.imbalance.abs();
+
+                    if idx + 1 != move_count {
+                        volume_to_sum = (imbalance * *v / volume_total_initial).round();
+                        summed_volume = summed_volume + volume_to_sum;
+                    } else {
+                        volume_to_sum = imbalance - summed_volume;
+                    }
+
+                    *v_mut = *v_mut + volume_to_sum;
                 }
             }
 
-            let move_count = movements_initial.len();
-
-            let mut movements_mut_sorted: Vec<_> = movements_mut.into_iter().collect();
-            movements_mut_sorted.sort_by(|x, y| x.1.partial_cmp(&y.1).unwrap());
-
-            for (idx, (m_mut, v_mut)) in movements_mut_sorted.into_iter().enumerate() {
-                let v = movements_initial.get(m_mut).unwrap();
-
-                let imbalance = imb_node.imbalance.abs();
-
-                if idx + 1 != move_count {
-                    volume_to_sum = (imbalance * *v / volume_total_initial).round();
-                    summed_volume = summed_volume + volume_to_sum;
-                } else {
-                    volume_to_sum = imbalance - summed_volume;
-                }
-
-                *v_mut = *v_mut + volume_to_sum;
-            }
+            panic!(
+"
+The balancing algorithm completed 10,000 iterations but \x1b[1;31mno solution\x1b[0m was reached. Possible reasons-
+1. The network is \x1b[1;31mpoorly\x1b[0m connected.
+2. Multiple movements belonging to the same inflow or outflow group might have \x1b[1;31mequal\x1b[0m volumes.
+"
+            )
         }
 
         network_balanced
