@@ -1,0 +1,32 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug executable 'synchro_balancer'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "run",
+                    "--",
+                    "C:\\inflow-out-full\\resource\\testcase\\synchro_layout.csv"
+                ]
+            },
+            "args": [],
+            // "preLaunchTask": "rust: cargo build"
+        },
+        {
+            "name": "Debug unit tests in executable 'synchro_balancer'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                ]
+            }
+        }
+    ]
+}

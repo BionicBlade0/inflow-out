@@ -5,6 +5,19 @@ use std::fmt::{Display, Error, Formatter};
 use std::num::{ParseFloatError, ParseIntError};
 use std::ops::{Index, RangeFrom};
 
+//LOWERCASE STRING
+pub struct LowercaseStr(String);
+
+pub trait AsLowercase {
+    fn as_lowercase(&self) -> LowercaseStr;
+}
+
+impl<S: ToString> AsLowercase for S {
+    fn as_lowercase(&self) -> LowercaseStr {
+        LowercaseStr(self.to_string().to_lowercase())
+    }
+}
+
 // CELL
 #[derive(Clone, Debug)]
 struct Cell<'a>(&'a str);
@@ -91,7 +104,7 @@ impl<'a> Table<'a> {
         let header = self.first().unwrap();
 
         for (col_index, col) in header.iter().enumerate() {
-            if col.0.to_lowercase() == col_head.to_lowercase() {
+            if col.0 == col_head {
                 return Some(col_index);
             }
         }
@@ -127,8 +140,8 @@ pub struct Utdf<'a> {
 }
 
 impl<'a> Utdf<'a> {
-    pub fn new(text: &'a str) -> Utdf<'a> {
-        let utdf_chunks = Utdf::get_utdf_sections_as_chunks(text);
+    pub fn new(text: &'a LowercaseStr) -> Utdf<'a> {
+        let utdf_chunks = Utdf::get_utdf_sections_as_chunks(&text.0);
         let utdf_array = Utdf::get_section_chunks_as_tuple(utdf_chunks);
 
         Utdf {
@@ -140,12 +153,12 @@ impl<'a> Utdf<'a> {
 
     fn get_utdf_sections_as_chunks(text: &'a str) -> Vec<&'a str> {
         let headers = [
-            "[Network]\r\nNetwork Settings\r\n",
-            "[Nodes]\r\nNode Data\r\n",
-            "[Links]\r\nLink Data\r\n",
-            "[Lanes]\r\nLane Group Data\r\n",
-            "[Timeplans]\r\nTiming Plan Settings\r\n",
-            "[Phases]\r\nPhasing Data\r\n",
+            "[network]\r\nnetwork settings\r\n",
+            "[nodes]\r\nnode data\r\n",
+            "[links]\r\nlink data\r\n",
+            "[lanes]\r\nlane group data\r\n",
+            "[timeplans]\r\ntiming plan settings\r\n",
+            "[phases]\r\nphasing data\r\n",
         ];
 
         let mut header_indices = [0, 0, 0, 0, 0, 0, text.len()];
@@ -206,8 +219,7 @@ impl<'a> Utdf<'a> {
 
         // Get Volume row index of INTID x
         let row_index = self.lane_table.get_row_pos(|row| {
-            row.first().unwrap().0.to_lowercase() == "volume"
-                && row[1].0.to_lowercase() == node.borrow().to_string().to_lowercase()
+            row.first().unwrap().0 == "volume" && row[1].0 == node.borrow().to_string()
         });
         if row_index.is_none() {
             return schema;
@@ -217,7 +229,7 @@ impl<'a> Utdf<'a> {
         for (col_index, header_cell) in header_cells.iter().enumerate() {
             let column = &header_cell.0;
 
-            if ["recordname", "intid"].contains(&column.to_lowercase().as_str()) {
+            if ["recordname", "intid"].contains(column) {
                 continue;
             }
 
@@ -251,10 +263,9 @@ impl<'a> Utdf<'a> {
         let mut schema = HashMap::new();
 
         // Get Volume row index of INTID x
-        let row_index = self.lane_table.get_row_pos(|row| {
-            row.first().unwrap().0.to_lowercase() == "up node"
-                && row[1].0.to_lowercase() == node.to_string().to_lowercase()
-        });
+        let row_index = self
+            .lane_table
+            .get_row_pos(|row| row.first().unwrap().0 == "up node" && row[1].0 == node.to_string());
         if row_index.is_none() {
             return schema;
         }
@@ -265,7 +276,7 @@ impl<'a> Utdf<'a> {
         for (col_index, header_cell) in header_cells.iter().enumerate() {
             let column = &header_cell.0;
 
-            if ["recordname", "intid"].contains(&column.to_lowercase().as_str()) {
+            if ["recordname", "intid"].contains(column) {
                 continue;
             }
 
@@ -280,10 +291,7 @@ impl<'a> Utdf<'a> {
 
             // Check if the approach has any lanes. If not, then ignore the approach.
             let lane_count = self.link_table.get_att_value(
-                |row| {
-                    row.first().unwrap().0.to_lowercase() == "lanes"
-                        && row[1].0.to_lowercase() == node.to_string().to_lowercase()
-                },
+                |row| row.first().unwrap().0 == "lanes" && row[1].0 == node.to_string(),
                 approach,
             );
             if lane_count.is_none() {
@@ -320,8 +328,7 @@ impl<'a> Utdf<'a> {
             let mut movements = vec![];
 
             let row_index = self.lane_table.get_row_pos(|row| {
-                row.first().unwrap().0.to_lowercase() == "dest node"
-                    && row[1].0.to_lowercase() == focus_node.to_string().to_lowercase()
+                row.first().unwrap().0 == "dest node" && row[1].0 == focus_node.to_string()
             });
             if row_index.is_none() {
                 continue;
@@ -331,7 +338,7 @@ impl<'a> Utdf<'a> {
             for (col_index, header_cell) in header_cells.iter().enumerate() {
                 let column = &header_cell.0;
 
-                if ["recordname", "intid"].contains(&column.to_lowercase().as_str()) {
+                if ["recordname", "intid"].contains(column) {
                     continue;
                 }
 
@@ -365,10 +372,9 @@ impl<'a> Utdf<'a> {
 
         let mut up_nodes = HashSet::new();
 
-        let row_index = self.link_table.get_row_pos(|row| {
-            row.first().unwrap().0.to_lowercase() == "up id"
-                && row[1].0.to_lowercase() == node.to_string().to_lowercase()
-        });
+        let row_index = self
+            .link_table
+            .get_row_pos(|row| row.first().unwrap().0 == "up id" && row[1].0 == node.to_string());
         if row_index.is_none() {
             return up_nodes;
         }
@@ -377,7 +383,7 @@ impl<'a> Utdf<'a> {
         for (col_index, header_cell) in header_cells.iter().enumerate() {
             let column = &header_cell.0;
 
-            if ["recordname", "intid"].contains(&column.to_lowercase().as_str()) {
+            if ["recordname", "intid"].contains(column) {
                 continue;
             }
 
@@ -396,10 +402,7 @@ impl<'a> Utdf<'a> {
     pub fn get_x<N: Borrow<i64>>(&self, node_id: N) -> i64 {
         self.node_table
             .get_att_value(
-                |row| {
-                    row.first().unwrap().0.to_lowercase()
-                        == node_id.borrow().to_string().to_lowercase()
-                },
+                |row| row.first().unwrap().0 == node_id.borrow().to_string(),
                 "x",
             )
             .unwrap()
@@ -411,10 +414,7 @@ impl<'a> Utdf<'a> {
     pub fn get_y<N: Borrow<i64>>(&self, node_id: N) -> i64 {
         self.node_table
             .get_att_value(
-                |row| {
-                    row.first().unwrap().0.to_lowercase()
-                        == node_id.borrow().to_string().to_lowercase()
-                },
+                |row| row.first().unwrap().0 == node_id.borrow().to_string(),
                 "y",
             )
             .unwrap()
@@ -425,8 +425,7 @@ impl<'a> Utdf<'a> {
 
     fn is_auxiliary_node<N: Borrow<i64>>(&self, id: N) -> bool {
         let row_index = self.lane_table.get_row_pos(|row| {
-            row.first().unwrap().0.to_lowercase() == "up node"
-                && row[1].0.to_lowercase() == id.borrow().to_string().to_lowercase()
+            row.first().unwrap().0 == "up node" && row[1].0 == id.borrow().to_string()
         });
 
         row_index.is_none()
@@ -447,8 +446,7 @@ impl<'a> Utdf<'a> {
                 .map(|x| x.0)
                 .collect();
 
-            // Assumption: Nodes that are auxiliary will not have more the 2 connected nodes.
-            assert!(adj_nodes.len() <= 2);
+            assert!(adj_nodes.len() <= 2); // Assumption: Auxiliary Nodes will not have more the 2 connected nodes.
 
             for adj_node in adj_nodes {
                 if adj_node.borrow() == node_downstream_of_focus.borrow() {

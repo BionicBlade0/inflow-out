@@ -4,6 +4,7 @@ mod node;
 mod tests;
 mod utdf;
 
+use crate::utdf::{AsLowercase, Utdf};
 use clap::Parser;
 use std::{fs, path, time};
 
@@ -17,7 +18,7 @@ use std::{fs, path, time};
 
 #[derive(Parser)]
 struct Cli {
-    /// Path to the synchro network file
+    /// Path to the utdf network file
     // #[arg(short = 'p', long = "path")]
     path: path::PathBuf,
 }
@@ -28,26 +29,26 @@ fn main() {
     let read_path = args.path.as_path();
 
     if !read_path.exists() {
-        panic!("The path does not exist.");
+        panic!("\nThe path \x1b[1;31mdoes not\x1b[0m exist.\n");
     }
 
     if !read_path.is_file() {
-        panic!("The path does not lead to a file.");
+        panic!("\nThe path \x1b[1;31mdoes not\x1b[0m lead to a file.\n");
     }
 
     match read_path.extension() {
-        None => panic!("Filename has no extension."),
+        None => panic!("\nFilename \x1b[1;31mhas no\x1b[0m extension.\n"),
         Some(ext) => {
             if ext != "csv" {
-                panic!("File is not a csv file.");
+                panic!("\nFile \x1b[1;31mis not\x1b[0m a csv file.\n");
             }
         }
     }
 
     ///////////////
 
-    let text = fs::read_to_string(read_path).unwrap();
-    let utdf = utdf::Utdf::new(&text);
+    let text = fs::read_to_string(read_path).unwrap().as_lowercase();
+    let utdf = Utdf::new(&text);
 
     let network = network::Network::new(&utdf);
     // dbg!(&network.nodes);
@@ -63,7 +64,7 @@ fn main() {
     let write_filename = [read_filename.to_str().unwrap(), "_balanced_volume.csv"].join("");
     let write_path = read_file_dir.join(write_filename);
 
-    utdf::Utdf::write_volume(network_balanced, write_path);
+    Utdf::write_volume(network_balanced, write_path);
 
     /////////////
 
