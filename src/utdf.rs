@@ -211,9 +211,9 @@ impl<'a> Utdf<'a> {
         utdf_as_vec
     }
 
-    pub fn get_node_outflow_schema<N: Borrow<i64>>(
+    pub fn get_node_outflow_schema(
         &'a self,
-        node: N,
+        node: impl Borrow<i64>,
     ) -> HashMap<Approach<'a>, HashMap<Movement<'a>, Volume>> {
         let mut schema = HashMap::new();
 
@@ -254,9 +254,9 @@ impl<'a> Utdf<'a> {
         schema
     }
 
-    pub fn get_node_inflow_schema<N: Borrow<i64>>(
+    pub fn get_node_inflow_schema(
         &'a self,
-        node: N,
+        node: impl Borrow<i64>,
     ) -> HashMap<Approach<'a>, (NodeId, Vec<Movement<'a>>)> {
         let node = node.borrow();
 
@@ -366,7 +366,7 @@ impl<'a> Utdf<'a> {
         schema
     }
 
-    pub fn get_adjacent_nodes<N: Borrow<i64>>(&self, node: N) -> HashSet<NodeId> {
+    pub fn get_adjacent_nodes(&self, node: impl Borrow<i64>) -> HashSet<NodeId> {
         let node = node.borrow();
         // Get Upstream Node row index of INTID x
 
@@ -399,7 +399,7 @@ impl<'a> Utdf<'a> {
         up_nodes
     }
 
-    pub fn get_x<N: Borrow<i64>>(&self, node_id: N) -> i64 {
+    pub fn get_x(&self, node_id: impl Borrow<i64>) -> i64 {
         self.node_table
             .get_att_value(
                 |row| row.first().unwrap().0 == node_id.borrow().to_string(),
@@ -411,7 +411,7 @@ impl<'a> Utdf<'a> {
             .unwrap()
     }
 
-    pub fn get_y<N: Borrow<i64>>(&self, node_id: N) -> i64 {
+    pub fn get_y(&self, node_id: impl Borrow<i64>) -> i64 {
         self.node_table
             .get_att_value(
                 |row| row.first().unwrap().0 == node_id.borrow().to_string(),
@@ -423,7 +423,7 @@ impl<'a> Utdf<'a> {
             .unwrap()
     }
 
-    fn is_auxiliary_node<N: Borrow<i64>>(&self, id: N) -> bool {
+    fn is_auxiliary_node(&self, id: impl Borrow<i64>) -> bool {
         let row_index = self.lane_table.get_row_pos(|row| {
             row.first().unwrap().0 == "up node" && row[1].0 == id.borrow().to_string()
         });
@@ -431,10 +431,10 @@ impl<'a> Utdf<'a> {
         row_index.is_none()
     }
 
-    fn find_upstream_primary_node<N: Borrow<i64>>(
+    fn find_upstream_primary_node(
         &self,
-        node_downstream_of_focus: N,
-        focus_node: N,
+        node_downstream_of_focus: impl Borrow<i64>,
+        focus_node: impl Borrow<i64>,
     ) -> Option<(i64, i64)> {
         let mut focus_node = *focus_node.borrow();
         let mut node_downstream_of_focus = *node_downstream_of_focus.borrow();

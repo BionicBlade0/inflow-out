@@ -22,14 +22,14 @@ impl<'a> Network<'a> {
         network
     }
 
-    pub fn find_node<N: Borrow<NodeId>>(&self, node_id_to_match: N) -> &Node<'a> {
+    pub fn find_node(&self, node_id_to_match: impl Borrow<NodeId>) -> &Node<'a> {
         self.nodes
             .iter()
             .find(|n| &n.id == node_id_to_match.borrow())
             .unwrap()
     }
 
-    fn find_node_mut<N: Borrow<NodeId>>(&mut self, node_id_to_match: N) -> &mut Node<'a> {
+    fn find_node_mut(&mut self, node_id_to_match: impl Borrow<NodeId>) -> &mut Node<'a> {
         let matched_position = self
             .nodes
             .iter()
