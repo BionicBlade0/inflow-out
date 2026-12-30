@@ -280,7 +280,7 @@ impl From<&NodeId> for u64 {
 
 pub struct ImbalancedNode<'a> {
     pub id: NodeId,
-    pub approach: Approach<'a>,
+    pub app: Approach<'a>,
     pub imbalance: Volume,
 }
 
@@ -309,9 +309,9 @@ impl<'a> Node<'a> {
     }
 
     pub fn get_approach_outflow(&self, approach: &Approach) -> Volume {
-        let movements = self.outflow_schema.get(approach).unwrap();
+        let movs = self.outflow_schema.get(approach).unwrap();
 
-        movements.values().sum()
+        movs.values().sum()
     }
 }
 

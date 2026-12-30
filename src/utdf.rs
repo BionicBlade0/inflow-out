@@ -233,22 +233,22 @@ impl<'a> Utdf<'a> {
                 continue;
             }
 
-            let movement = *column;
-            let approach = &column[0..2];
+            let mov = *column;
+            let app = &column[0..2];
 
-            let volume = self.lane_table[row_index.unwrap()][col_index].0;
+            let vol = self.lane_table[row_index.unwrap()][col_index].0;
 
-            let volume: Result<f64, ParseFloatError> = volume.parse();
-            if volume.is_err() {
+            let vol: Result<f64, ParseFloatError> = vol.parse();
+            if vol.is_err() {
                 continue;
             }
 
-            let approach = Approach(approach);
-            let movement = Movement(movement);
-            let volume = Volume(volume.unwrap());
+            let app = Approach(app);
+            let mov = Movement(mov);
+            let vol = Volume(vol.unwrap());
 
-            schema.entry(approach).or_insert(HashMap::new());
-            schema.get_mut(&approach).unwrap().insert(movement, volume);
+            schema.entry(app).or_insert(HashMap::new());
+            schema.get_mut(&app).unwrap().insert(mov, vol);
         }
 
         schema
@@ -280,7 +280,7 @@ impl<'a> Utdf<'a> {
                 continue;
             }
 
-            let approach = &column[0..2];
+            let app = &column[0..2];
 
             let up_node = &self.lane_table[row_index.unwrap()][col_index].0;
 
@@ -292,16 +292,16 @@ impl<'a> Utdf<'a> {
             // Check if the approach has any lanes. If not, then ignore the approach.
             let lane_count = self.link_table.get_att_value(
                 |row| row.first().unwrap().0 == "lanes" && row[1].0 == node.to_string(),
-                approach,
+                app,
             );
             if lane_count.is_none() {
-                panic!("Cell could not be found for row 'lanes' and column {approach}.")
+                panic!("Cell could not be found for row 'lanes' and column {app}.")
             }
 
             let lane_count: Result<u64, ParseIntError> = lane_count.unwrap().0.parse();
             if let Err(e) = lane_count {
                 panic!(
-                    "Error {e} was found while parsing lane_count for approach {approach} of node {node}."
+                    "Error {e} was found while parsing lane_count for approach {app} of node {node}."
                 )
             };
 
@@ -310,7 +310,7 @@ impl<'a> Utdf<'a> {
             }
             //  //
 
-            let approach = Approach(approach);
+            let app = Approach(app);
             let up_node = up_node.unwrap();
 
             let mut focus_node = up_node;
@@ -325,7 +325,7 @@ impl<'a> Utdf<'a> {
 
             //------------------
 
-            let mut movements = vec![];
+            let mut movs = vec![];
 
             let row_index = self.lane_table.get_row_pos(|row| {
                 row.first().unwrap().0 == "dest node" && row[1].0 == focus_node.to_string()
@@ -342,7 +342,7 @@ impl<'a> Utdf<'a> {
                     continue;
                 }
 
-                let movement = *column;
+                let mov = *column;
 
                 let dest_node = &self.lane_table[row_index.unwrap()][col_index].0;
 
@@ -355,13 +355,11 @@ impl<'a> Utdf<'a> {
                     continue;
                 }
 
-                let movement = Movement(movement);
-                movements.push(movement);
+                let mov = Movement(mov);
+                movs.push(mov);
             }
 
-            schema
-                .entry(approach)
-                .or_insert((NodeId(focus_node), movements));
+            schema.entry(app).or_insert((NodeId(focus_node), movs));
         }
         schema
     }
@@ -495,10 +493,10 @@ impl<'a> Utdf<'a> {
         for node in network.nodes {
             let id = node.id.0.to_string();
 
-            for (_, movements) in node.outflow_schema {
-                for (movement, volume) in movements {
-                    let m = movement.0.to_owned();
-                    let v = volume.0.to_string();
+            for (_, movs) in node.outflow_schema {
+                for (mov, vol) in movs {
+                    let m = mov.0.to_owned();
+                    let v = vol.0.to_string();
 
                     if !m_pos.contains_key(&m) {
                         table.first_mut().unwrap().push(m.clone());
