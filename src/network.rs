@@ -238,7 +238,7 @@ impl<'a> Network<'a> {
                         panic!(
                             "\nThe program works by scaling up already placed volumes. If all movements of \x1b[1;36minflow\x1b[0m have \x1b[1;31mZero\x1b[0m volumes, the program would fail. Approach \x1b[1;36m{}\x1b[0m of \x1b[1;36mNode {}\x1b[0m cannot be balanced because all incoming volumes from Movements \x1b[1;31m{:?}\x1b[0m of \x1b[1;31mNode {}\x1b[0m are \x1b[1;31mZero\x1b[0m. Provide initial volumes from the field or by engineering judgement.\n",
                             imb_node.approach,
-                            i64::from(imb_node.id),
+                            u64::from(imb_node.id),
                             inflow_m,
                             inflow_n.0
                         );
@@ -246,7 +246,7 @@ impl<'a> Network<'a> {
                         panic!(
                             "\nThe program works by scaling up already placed volumes. If all movements of \x1b[1;36moutflow\x1b[0m have \x1b[1;31mZero\x1b[0m volumes, the program would fail. Approach \x1b[1;36m{}\x1b[0m of \x1b[1;36mNode {}\x1b[0m cannot be balanced because all outgoing volumes are \x1b[1;31mZero\x1b[0m. Provide initial volumes from the field or by engineering judgement.\n",
                             imb_node.approach,
-                            i64::from(imb_node.id),
+                            u64::from(imb_node.id),
                         );
                     }
                 }

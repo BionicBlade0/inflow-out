@@ -213,7 +213,7 @@ impl<'a> Utdf<'a> {
 
     pub fn get_node_outflow_schema(
         &'a self,
-        node: impl Borrow<i64>,
+        node: impl Borrow<u64>,
     ) -> HashMap<Approach<'a>, HashMap<Movement<'a>, Volume>> {
         let mut schema = HashMap::new();
 
@@ -256,7 +256,7 @@ impl<'a> Utdf<'a> {
 
     pub fn get_node_inflow_schema(
         &'a self,
-        node: impl Borrow<i64>,
+        node: impl Borrow<u64>,
     ) -> HashMap<Approach<'a>, (NodeId, Vec<Movement<'a>>)> {
         let node = node.borrow();
 
@@ -284,7 +284,7 @@ impl<'a> Utdf<'a> {
 
             let up_node = &self.lane_table[row_index.unwrap()][col_index].0;
 
-            let up_node: Result<i64, ParseIntError> = up_node.parse();
+            let up_node: Result<u64, ParseIntError> = up_node.parse();
             if up_node.is_err() {
                 continue;
             }
@@ -298,7 +298,7 @@ impl<'a> Utdf<'a> {
                 panic!("Cell could not be found for row 'lanes' and column {approach}.")
             }
 
-            let lane_count: Result<i64, ParseIntError> = lane_count.unwrap().0.parse();
+            let lane_count: Result<u64, ParseIntError> = lane_count.unwrap().0.parse();
             if let Err(e) = lane_count {
                 panic!(
                     "Error {e} was found while parsing lane_count for approach {approach} of node {node}."
@@ -346,7 +346,7 @@ impl<'a> Utdf<'a> {
 
                 let dest_node = &self.lane_table[row_index.unwrap()][col_index].0;
 
-                let dest_node: Result<i64, ParseIntError> = dest_node.parse();
+                let dest_node: Result<u64, ParseIntError> = dest_node.parse();
                 if dest_node.is_err() {
                     continue;
                 }
@@ -366,7 +366,7 @@ impl<'a> Utdf<'a> {
         schema
     }
 
-    pub fn get_adjacent_nodes(&self, node: impl Borrow<i64>) -> HashSet<NodeId> {
+    pub fn get_adjacent_nodes(&self, node: impl Borrow<u64>) -> HashSet<NodeId> {
         let node = node.borrow();
         // Get Upstream Node row index of INTID x
 
@@ -389,7 +389,7 @@ impl<'a> Utdf<'a> {
 
             let up_node = &self.link_table[row_index.unwrap()][col_index].0;
 
-            let up_node: Result<i64, ParseIntError> = up_node.parse();
+            let up_node: Result<u64, ParseIntError> = up_node.parse();
             if up_node.is_err() {
                 continue;
             }
@@ -399,7 +399,7 @@ impl<'a> Utdf<'a> {
         up_nodes
     }
 
-    pub fn get_x(&self, node_id: impl Borrow<i64>) -> i64 {
+    pub fn get_x(&self, node_id: impl Borrow<u64>) -> i64 {
         self.node_table
             .get_att_value(
                 |row| row.first().unwrap().0 == node_id.borrow().to_string(),
@@ -411,7 +411,7 @@ impl<'a> Utdf<'a> {
             .unwrap()
     }
 
-    pub fn get_y(&self, node_id: impl Borrow<i64>) -> i64 {
+    pub fn get_y(&self, node_id: impl Borrow<u64>) -> i64 {
         self.node_table
             .get_att_value(
                 |row| row.first().unwrap().0 == node_id.borrow().to_string(),
@@ -423,7 +423,7 @@ impl<'a> Utdf<'a> {
             .unwrap()
     }
 
-    fn is_auxiliary_node(&self, id: impl Borrow<i64>) -> bool {
+    fn is_auxiliary_node(&self, id: impl Borrow<u64>) -> bool {
         let row_index = self.lane_table.get_row_pos(|row| {
             row.first().unwrap().0 == "up node" && row[1].0 == id.borrow().to_string()
         });
@@ -433,9 +433,9 @@ impl<'a> Utdf<'a> {
 
     fn find_upstream_primary_node(
         &self,
-        node_downstream_of_focus: impl Borrow<i64>,
-        focus_node: impl Borrow<i64>,
-    ) -> Option<(i64, i64)> {
+        node_downstream_of_focus: impl Borrow<u64>,
+        focus_node: impl Borrow<u64>,
+    ) -> Option<(u64, u64)> {
         let mut focus_node = *focus_node.borrow();
         let mut node_downstream_of_focus = *node_downstream_of_focus.borrow();
 
@@ -467,11 +467,11 @@ impl<'a> Utdf<'a> {
         }
     }
 
-    pub fn get_nodes(&self) -> Vec<i64> {
+    pub fn get_nodes(&self) -> Vec<u64> {
         let mut nodes = vec![];
 
         for row in self.node_table.iter() {
-            let node: Result<i64, ParseIntError> = row.first().unwrap().0.parse();
+            let node: Result<u64, ParseIntError> = row.first().unwrap().0.parse();
             match node {
                 Ok(i) => nodes.push(i),
                 Err(_) => continue,

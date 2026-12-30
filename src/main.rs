@@ -4,6 +4,7 @@ mod node;
 mod tests;
 mod utdf;
 
+use crate::node::DisplayNode;
 use crate::utdf::{AsLowercase, Utdf};
 use clap::Parser;
 use std::{fs, path, time};
@@ -11,8 +12,11 @@ use std::{fs, path, time};
 #[derive(Parser)]
 struct Cli {
     /// Path to the utdf network file
-    // #[arg(short = 'p', long = "path")]
+    #[arg(long = "path")]
     path: path::PathBuf,
+    /// Print the network
+    #[arg(long = "print-network")]
+    print_network: bool,
 }
 
 fn main() {
@@ -44,6 +48,44 @@ fn main() {
 
     let network = network::Network::new(&utdf);
     // dbg!(&network.nodes);
+
+    if args.print_network {
+        let mut n = vec![];
+
+        for node in network.nodes.iter() {
+            let adj_node = node.adjacent_nodes.iter().map(|i| i.0).collect();
+
+            let inflow = node
+                .inflow_schema
+                .iter()
+                .map(|(app, (adj_n, movs))| {
+                    (app.0, (adj_n.0, movs.iter().map(|mov| mov.0).collect()))
+                })
+                .collect();
+
+            let outflow = node
+                .outflow_schema
+                .iter()
+                .map(|(app, movs)| {
+                    (
+                        app.0,
+                        movs.iter().map(|(mov, vol)| (mov.0, vol.0)).collect(),
+                    )
+                })
+                .collect();
+
+            n.push(DisplayNode {
+                id: node.id.0,
+                adjacent_nodes: adj_node,
+                inflow_schema: inflow,
+                outflow_schema: outflow,
+                x: node.x,
+                y: node.y,
+            })
+        }
+
+        println!("\n{:#?}\n", n);
+    }
 
     let network_balanced = network.get_balanced_network();
     // dbg!(&network_balanced.nodes)

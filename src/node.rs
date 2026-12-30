@@ -258,22 +258,22 @@ impl<'a> Sum<&'a &'a Self> for Volume {
 
 ////// NODE ID //////
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
-pub struct NodeId(pub i64);
+pub struct NodeId(pub u64);
 
 impl NodeId {
-    pub fn new(item: i64) -> Self {
+    pub fn new(item: u64) -> Self {
         NodeId(item)
     }
 }
 
-impl From<NodeId> for i64 {
-    fn from(value: NodeId) -> i64 {
+impl From<NodeId> for u64 {
+    fn from(value: NodeId) -> u64 {
         value.0
     }
 }
 
-impl From<&NodeId> for i64 {
-    fn from(value: &NodeId) -> i64 {
+impl From<&NodeId> for u64 {
+    fn from(value: &NodeId) -> u64 {
         value.0
     }
 }
@@ -297,7 +297,7 @@ pub struct Node<'a> {
 }
 
 impl<'a> Node<'a> {
-    pub fn new(node_id: i64, utdf: &'a crate::utdf::Utdf) -> Self {
+    pub fn new(node_id: u64, utdf: &'a crate::utdf::Utdf) -> Self {
         Node {
             id: NodeId(node_id),
             adjacent_nodes: utdf.get_adjacent_nodes(node_id),
@@ -313,4 +313,24 @@ impl<'a> Node<'a> {
 
         movements.values().sum()
     }
+}
+
+// pub struct DisplayNode<'a, 'b>(pub &'b Vec<Node<'a>>);
+
+// impl<'a, 'b> Display for DisplayNode<'a, 'b> {
+//     fn fmt(&self, f: &mut Formatter) -> Result<(), Error> {
+//         let v = self.0;
+
+//         write!(f, "{:#?}", v)
+//     }
+// }
+
+#[derive(Debug)]
+pub struct DisplayNode<'a> {
+    pub id: u64,
+    pub adjacent_nodes: HashSet<u64>,
+    pub inflow_schema: HashMap<&'a str, (u64, Vec<&'a str>)>,
+    pub outflow_schema: HashMap<&'a str, HashMap<&'a str, f64>>,
+    pub x: i64,
+    pub y: i64,
 }
