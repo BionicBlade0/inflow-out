@@ -255,8 +255,8 @@ impl<'a> Network<'a> {
                 let mut movs_mut_sorted: Vec<_> = movs_mut.into_iter().collect();
                 movs_mut_sorted.sort_by(|x, y| x.1.partial_cmp(&y.1).unwrap());
 
-                for (idx, (m_mut, v_mut)) in movs_mut_sorted.into_iter().enumerate() {
-                    let v = movs_initial.get(m_mut).unwrap();
+                for (idx, (mov_mut, vol_mut)) in movs_mut_sorted.into_iter().enumerate() {
+                    let v = movs_initial.get(mov_mut).unwrap();
 
                     let imbalance = imb_node.imbalance.abs();
 
@@ -267,7 +267,7 @@ impl<'a> Network<'a> {
                         vol_to_sum = imbalance - summed_vol;
                     }
 
-                    *v_mut = *v_mut + vol_to_sum;
+                    *vol_mut = *vol_mut + vol_to_sum;
                 }
             }
 
