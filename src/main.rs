@@ -50,7 +50,7 @@ fn main() {
     // dbg!(&network.nodes);
 
     if args.print_network {
-        let mut n = vec![];
+        let mut d_nodes = vec![];
 
         for node in net.nodes.iter() {
             let adj_node = node.adjacent_nodes.iter().map(|i| i.0).collect();
@@ -74,7 +74,7 @@ fn main() {
                 })
                 .collect();
 
-            n.push(DisplayNode {
+            d_nodes.push(DisplayNode {
                 id: node.id.0,
                 adjacent_nodes: adj_node,
                 inflow_schema: inflow,
