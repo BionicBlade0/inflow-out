@@ -2,7 +2,7 @@
 
 <img src="./logo.svg" width="750" alt="banner">
 
-**_A simple Transportation Network Traffic Volume Balancing Tool for transportation planners_**
+**_Inflow-Out is a simple Transportation Network Traffic Volume Balancing Tool for transportation planners_**
 
 </div>
 
