@@ -84,7 +84,7 @@ fn main() {
             })
         }
 
-        println!("\n{:#?}\n", n);
+        println!("\n{:#?}\n", d_nodes);
     }
 
     let net_balanced = net.get_balanced_network();
