@@ -12,14 +12,14 @@ pub struct Network<'a> {
 
 impl<'a> Network<'a> {
     pub fn new(utdf: &'a Utdf) -> Self {
-        let mut network = Network { nodes: vec![] };
+        let mut net = Network { nodes: vec![] };
 
         for node_no in utdf.get_nodes() {
             let node = Node::new(node_no, utdf);
-            network.nodes.push(node);
+            net.nodes.push(node);
         }
 
-        network
+        net
     }
 
     pub fn find_node(&self, node_id_to_match: impl Borrow<NodeId>) -> &Node<'a> {
@@ -40,7 +40,7 @@ impl<'a> Network<'a> {
     }
 
     pub fn get_approach_inflow(&self, node: &Node, app: &Approach) -> Volume {
-        let mut v = Volume(0.0);
+        let mut inflow = Volume(0.0);
 
         let (adj_node, adj_movs) = node.inflow_schema.get(app).unwrap();
 
@@ -56,10 +56,10 @@ impl<'a> Network<'a> {
                 .get(adj_mov)
                 .unwrap();
 
-            v = v + adj_vol;
+            inflow = inflow + adj_vol;
         }
 
-        v
+        inflow
     }
 
     pub fn get_approach_balance(&self, node: &Node, app: &Approach) -> Volume {
@@ -69,16 +69,16 @@ impl<'a> Network<'a> {
         outflow - inflow
     }
 
-    fn get_smallest_imbalance(network: &Network<'a>) -> ImbalancedNode<'a> {
+    fn get_smallest_imbalance(net: &Network<'a>) -> ImbalancedNode<'a> {
         let mut imb_node = ImbalancedNode {
             id: NodeId(0),
             app: Approach(""),
             imbalance: Volume(0.0),
         };
 
-        for node in &network.nodes {
+        for node in &net.nodes {
             for app in node.inflow_schema.keys() {
-                let imbalance = network.get_approach_balance(node, app);
+                let imbalance = net.get_approach_balance(node, app);
 
                 if imbalance.abs() == Volume(0.0) {
                     continue;
@@ -105,16 +105,16 @@ impl<'a> Network<'a> {
     }
 
     pub fn get_inflow_movements<'b>(
-        network: &'b Network<'a>,
+        net: &'b Network<'a>,
         imb_node: &ImbalancedNode<'a>,
     ) -> HashMap<&'b Movement<'a>, &'b Volume> {
-        let (adj_node_id_inflow, adj_movs_inflow) = network
+        let (adj_node_id_inflow, adj_movs_inflow) = net
             .find_node(imb_node.id)
             .inflow_schema
             .get(&imb_node.app)
             .unwrap();
 
-        let adj_node = network.find_node(adj_node_id_inflow);
+        let adj_node = net.find_node(adj_node_id_inflow);
 
         let mut inflow_movs = HashMap::new();
 
@@ -137,10 +137,10 @@ impl<'a> Network<'a> {
     }
 
     pub fn get_inflow_movements_mut<'b>(
-        network: &'b mut Network<'a>,
+        net: &'b mut Network<'a>,
         imb_node: &ImbalancedNode<'a>,
     ) -> HashMap<&'b Movement<'a>, &'b mut Volume> {
-        let (adj_node_id_inflow, adj_movs_inflow) = network
+        let (adj_node_id_inflow, adj_movs_inflow) = net
             .find_node(imb_node.id)
             .inflow_schema
             .get(&imb_node.app)
@@ -148,7 +148,7 @@ impl<'a> Network<'a> {
 
         let (adj_node_id_inflow, adj_movs_inflow) = (*adj_node_id_inflow, adj_movs_inflow.clone());
 
-        let adj_node = network.find_node_mut(adj_node_id_inflow);
+        let adj_node = net.find_node_mut(adj_node_id_inflow);
 
         let mut inflow_movs = HashMap::new();
 
@@ -164,10 +164,10 @@ impl<'a> Network<'a> {
     }
 
     pub fn get_outflow_movements<'b>(
-        network: &'b Network<'a>,
+        net: &'b Network<'a>,
         imb_node: &ImbalancedNode<'a>,
     ) -> HashMap<&'b Movement<'a>, &'b Volume> {
-        let node = network.find_node(imb_node.id);
+        let node = net.find_node(imb_node.id);
         let movs = node.outflow_schema.get(&imb_node.app).unwrap();
 
         let mut outflow_movs = HashMap::new();
@@ -180,10 +180,10 @@ impl<'a> Network<'a> {
     }
 
     pub fn get_outflow_movements_mut<'b>(
-        network: &'b mut Network<'a>,
+        net: &'b mut Network<'a>,
         imb_node: &ImbalancedNode<'a>,
     ) -> HashMap<&'b Movement<'a>, &'b mut Volume> {
-        let node = network.find_node_mut(imb_node.id);
+        let node = net.find_node_mut(imb_node.id);
         let movs = node.outflow_schema.get_mut(&imb_node.app).unwrap();
 
         let mut outflow_movs = HashMap::new();
@@ -196,12 +196,12 @@ impl<'a> Network<'a> {
     }
 
     pub fn get_balanced_network(&self) -> Self {
-        let mut network_balanced = self.clone();
+        let mut net_balanced = self.clone();
 
         '_loop: {
             // Imitating python for..else syntax with this labeled loop.
             for _ in 1..10_000 {
-                let imb_node = Self::get_smallest_imbalance(&network_balanced);
+                let imb_node = Self::get_smallest_imbalance(&net_balanced);
 
                 if imb_node.imbalance == Volume(0.0) {
                     break '_loop;
@@ -209,12 +209,12 @@ impl<'a> Network<'a> {
 
                 let (movs_mut, movs_initial) = if imb_node.imbalance > Volume(0.0) {
                     (
-                        Self::get_inflow_movements_mut(&mut network_balanced, &imb_node),
+                        Self::get_inflow_movements_mut(&mut net_balanced, &imb_node),
                         Self::get_inflow_movements(self, &imb_node),
                     )
                 } else {
                     (
-                        Self::get_outflow_movements_mut(&mut network_balanced, &imb_node),
+                        Self::get_outflow_movements_mut(&mut net_balanced, &imb_node),
                         Self::get_outflow_movements(self, &imb_node),
                     )
                 };
@@ -280,6 +280,6 @@ The balancing algorithm completed 10,000 iterations but \x1b[1;31mno solution\x1
             )
         }
 
-        network_balanced
+        net_balanced
     }
 }

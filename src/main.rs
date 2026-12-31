@@ -46,13 +46,13 @@ fn main() {
     let text = fs::read_to_string(read_path).unwrap().as_lowercase();
     let utdf = Utdf::new(&text);
 
-    let network = network::Network::new(&utdf);
+    let net = network::Network::new(&utdf);
     // dbg!(&network.nodes);
 
     if args.print_network {
         let mut n = vec![];
 
-        for node in network.nodes.iter() {
+        for node in net.nodes.iter() {
             let adj_node = node.adjacent_nodes.iter().map(|i| i.0).collect();
 
             let inflow = node
@@ -87,7 +87,7 @@ fn main() {
         println!("\n{:#?}\n", n);
     }
 
-    let network_balanced = network.get_balanced_network();
+    let net_balanced = net.get_balanced_network();
     // dbg!(&network_balanced.nodes)
 
     ///////////////
@@ -98,7 +98,7 @@ fn main() {
     let write_filename = [read_filename.to_str().unwrap(), "_balanced_volume.csv"].join("");
     let write_path = read_file_dir.join(write_filename);
 
-    Utdf::write_volume(network_balanced, write_path);
+    Utdf::write_volume(net_balanced, write_path);
 
     /////////////
 

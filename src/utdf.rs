@@ -480,17 +480,17 @@ impl<'a> Utdf<'a> {
     }
 
     pub fn write_volume<P: Borrow<std::path::PathBuf>>(
-        network: crate::network::Network,
+        net: crate::network::Network,
         csv_write_path: P,
     ) {
         let mut table = vec![vec![String::from("INTID")]];
         let mut m_pos = HashMap::new();
 
-        for node in &network.nodes {
+        for node in &net.nodes {
             table.push(vec![node.id.0.to_string()]);
         }
 
-        for node in network.nodes {
+        for node in net.nodes {
             let id = node.id.0.to_string();
 
             for (_, movs) in node.outflow_schema {

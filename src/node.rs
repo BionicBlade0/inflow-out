@@ -315,16 +315,7 @@ impl<'a> Node<'a> {
     }
 }
 
-// pub struct DisplayNode<'a, 'b>(pub &'b Vec<Node<'a>>);
-
-// impl<'a, 'b> Display for DisplayNode<'a, 'b> {
-//     fn fmt(&self, f: &mut Formatter) -> Result<(), Error> {
-//         let v = self.0;
-
-//         write!(f, "{:#?}", v)
-//     }
-// }
-
+#[allow(dead_code)]
 #[derive(Debug)]
 pub struct DisplayNode<'a> {
     pub id: u64,
