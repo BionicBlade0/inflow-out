@@ -1,6 +1,6 @@
 <div align = center>
 
-<img src="./inflow-out-logo.svg" width="750" alt="banner">
+<img src="./logo.svg" width="750" alt="banner">
 
 **_A simple Transportation Network Traffic Volume Balancing Tool for transportation planners_**
 
